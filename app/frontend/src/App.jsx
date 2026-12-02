@@ -122,13 +122,28 @@ function Home({ theme, themeMode, setMode, toggleTheme }) {
   </div>;
 }
 
-export default function App({ page }) {
+function PortfolioFrame({ children }) {
+  const { theme } = useTheme();
+  return <div className="portfolio" data-theme={theme}>{children}</div>;
+}
+
+export function HomePage() {
   const { theme, themeMode, setMode, toggleTheme } = useTheme();
-  return <div className="portfolio" data-theme={theme}>
-    {page === "experience"
-      ? <AllExperiences theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />
-      : page === "projects"
-        ? <AllProjects theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />
-        : <Home theme={theme} themeMode={themeMode} setMode={setMode} toggleTheme={toggleTheme} />}
-  </div>;
+  return <PortfolioFrame>
+    <Home theme={theme} themeMode={themeMode} setMode={setMode} toggleTheme={toggleTheme} />
+  </PortfolioFrame>;
+}
+
+export function ExperiencePage() {
+  const { theme, themeMode, setMode, toggleTheme } = useTheme();
+  return <PortfolioFrame>
+    <AllExperiences theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />
+  </PortfolioFrame>;
+}
+
+export function ProjectsPage() {
+  const { theme, themeMode, setMode, toggleTheme } = useTheme();
+  return <PortfolioFrame>
+    <AllProjects theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />
+  </PortfolioFrame>;
 }

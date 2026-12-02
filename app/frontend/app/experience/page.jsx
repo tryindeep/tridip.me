@@ -1,5 +1,5 @@
-import App from "../../src/App";
+import { ExperiencePage } from "../../src/App";
 
-export default function ExperiencePage() {
-  return <App page="experience" />;
+export default function Page() {
+  return <ExperiencePage />;
 }

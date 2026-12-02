@@ -1,5 +1,5 @@
-import App from "../src/App";
+import { HomePage } from "../src/App";
 
-export default function HomePage() {
-  return <App page="home" />;
+export default function Page() {
+  return <HomePage />;
 }
