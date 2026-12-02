@@ -1,5 +1,5 @@
 import { ArrowUpRight, Github } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { project } from "../data";
 import Section from "./Section";
 
@@ -23,7 +23,7 @@ export function ProjectCard() {
 }
 
 export default function Projects() {
-  return <Section id="projects" title="Projects" note="Selected work" action={<Link className="section-action" to="/projects">View All <span>↗</span></Link>}>
+  return <Section id="projects" title="Projects" note="Selected work" action={<Link className="section-action" href="/projects">View All <span>↗</span></Link>}>
     <div className="project-grid"><ProjectCard /></div>
   </Section>;
 }

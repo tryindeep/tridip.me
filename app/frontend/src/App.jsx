@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+"use client";
+
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import AllExperiences from "./components/AllExperiences";
+import AllProjects from "./components/AllProjects";
 import Header from "./components/Header";
 import Banner from "./components/Banner";
 import IndexNav from "./components/IndexNav";
-import AllExperiences from "./components/AllExperiences";
-import AllProjects from "./components/AllProjects";
 import Hero from "./components/Hero";
 import Experience from "./components/Experience";
 import Projects from "./components/Projects";
@@ -14,17 +15,8 @@ import Skills from "./components/Skills";
 import Research from "./components/Research";
 import Education from "./components/Education";
 import Contact from "./components/Contact";
-import "./styles.css";
 
-function initialThemeMode() {
-  const saved = window.localStorage.getItem("portfolio-theme");
-  if (saved === "dark" || saved === "light" || saved === "system") return saved;
-  return "system";
-}
-
-function readSystemTheme() {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
+const ThemeContext = createContext(null);
 
 function playThemeSound(theme) {
   try {
@@ -50,38 +42,23 @@ function playThemeSound(theme) {
   } catch { /* Audio is a small enhancement; theme switching still works without it. */ }
 }
 
-function Home({ theme, themeMode, setMode, toggleTheme }) {
-  return <div className="layout-grid">
-    <div className="main-column">
-      <Banner />
-      <Header theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />
-      <main className="site-shell">
-        <Hero />
-        <Experience />
-        <Projects />
-        <Activity />
-        <OpenSource />
-        <Skills />
-        <Research />
-        <Education />
-        <Contact />
-      </main>
-    </div>
-    <IndexNav />
-  </div>;
-}
-
-export default function App() {
-  const [themeMode, setThemeMode] = useState(initialThemeMode);
-  const [systemTheme, setSystemTheme] = useState(readSystemTheme);
+export function ThemeProvider({ children }) {
+  const [themeMode, setThemeMode] = useState("system");
+  const [systemTheme, setSystemTheme] = useState("light");
   const themeTransitionRef = useRef(0);
   const theme = themeMode === "system" ? systemTheme : themeMode;
+
   useEffect(() => {
+    const saved = window.localStorage.getItem("portfolio-theme");
+    if (saved === "dark" || saved === "light" || saved === "system") setThemeMode(saved);
+
     const media = window.matchMedia("(prefers-color-scheme: dark)");
+    setSystemTheme(media.matches ? "dark" : "light");
     const onChange = (event) => setSystemTheme(event.matches ? "dark" : "light");
     media.addEventListener?.("change", onChange);
     return () => media.removeEventListener?.("change", onChange);
   }, []);
+
   const setMode = (mode, originElement) => {
     const nextTheme = mode === "system" ? systemTheme : mode;
     const applyTheme = () => {
@@ -114,12 +91,44 @@ export default function App() {
   const toggleTheme = (originElement) => {
     setMode(theme === "dark" ? "light" : "dark", originElement);
   };
-  return <BrowserRouter><div className="portfolio" data-theme={theme}>
-    <Routes>
-      <Route path="/" element={<Home theme={theme} themeMode={themeMode} setMode={setMode} toggleTheme={toggleTheme} />} />
-      <Route path="/experience" element={<AllExperiences theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />} />
-      <Route path="/projects" element={<AllProjects theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />} />
-      <Route path="*" element={<Home theme={theme} themeMode={themeMode} setMode={setMode} toggleTheme={toggleTheme} />} />
-    </Routes>
-  </div></BrowserRouter>;
+
+  return <ThemeContext.Provider value={{ theme, themeMode, setMode, toggleTheme }}>{children}</ThemeContext.Provider>;
+}
+
+export function useTheme() {
+  const value = useContext(ThemeContext);
+  if (!value) throw new Error("useTheme must be used within ThemeProvider");
+  return value;
+}
+
+function Home({ theme, themeMode, setMode, toggleTheme }) {
+  return <div className="layout-grid">
+    <div className="main-column">
+      <Banner />
+      <Header theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />
+      <main className="site-shell">
+        <Hero />
+        <Experience />
+        <Projects />
+        <Activity />
+        <OpenSource />
+        <Skills />
+        <Research />
+        <Education />
+        <Contact />
+      </main>
+    </div>
+    <IndexNav />
+  </div>;
+}
+
+export default function App({ page }) {
+  const { theme, themeMode, setMode, toggleTheme } = useTheme();
+  return <div className="portfolio" data-theme={theme}>
+    {page === "experience"
+      ? <AllExperiences theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />
+      : page === "projects"
+        ? <AllProjects theme={theme} themeMode={themeMode} onSetThemeMode={setMode} onToggleTheme={toggleTheme} />
+        : <Home theme={theme} themeMode={themeMode} setMode={setMode} toggleTheme={toggleTheme} />}
+  </div>;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { usePathname, useRouter } from "next/navigation";
 
 const items = [
   ["Experience", "experience"], ["Projects", "projects"],
@@ -8,16 +8,16 @@ const items = [
 ];
 
 export default function IndexNav() {
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname();
+  const router = useRouter();
   const [active, setActive] = useState("experience");
   const [indicator, setIndicator] = useState(null);
   const navRef = useRef(null);
   const itemRefs = useRef({});
 
   useEffect(() => {
-    if (location.pathname !== "/") {
-      setActive(location.pathname === "/projects" ? "projects" : "experience");
+    if (pathname !== "/") {
+      setActive(pathname === "/projects" ? "projects" : "experience");
       return undefined;
     }
     const observer = new IntersectionObserver((entries) => {
@@ -26,7 +26,7 @@ export default function IndexNav() {
     }, { rootMargin: "-15% 0px -65% 0px", threshold: [0, 0.2, 0.5, 1] });
     items.forEach(([, id]) => { const element = document.getElementById(id); if (element) observer.observe(element); });
     return () => observer.disconnect();
-  }, [location.pathname]);
+  }, [pathname]);
 
   useLayoutEffect(() => {
     const nav = navRef.current;
@@ -51,12 +51,12 @@ export default function IndexNav() {
       observer?.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [active, location.pathname]);
+  }, [active, pathname]);
 
   const goTo = (event, id) => {
-    if (location.pathname === "/") return;
+    if (pathname === "/") return;
     event.preventDefault();
-    navigate(`/#${id}`);
+    router.push(`/#${id}`);
     window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 100);
   };
 
@@ -64,7 +64,7 @@ export default function IndexNav() {
     <div className="index-label">INDEX</div>
     <nav ref={navRef}>
       {indicator && <span className="index-indicator" aria-hidden="true" style={{ width: `${indicator.width}px`, height: `${indicator.height}px`, transform: `translate(${indicator.x}px, ${indicator.y}px)` }} />}
-      {items.map(([label, id]) => <a ref={(element) => { itemRefs.current[id] = element; }} key={id} className={active === id ? "active" : ""} href={location.pathname === "/" ? `#${id}` : `/#${id}`} onClick={(event) => goTo(event, id)}>{label}</a>)}
+      {items.map(([label, id]) => <a ref={(element) => { itemRefs.current[id] = element; }} key={id} className={active === id ? "active" : ""} href={pathname === "/" ? `#${id}` : `/#${id}`} onClick={(event) => goTo(event, id)}>{label}</a>)}
     </nav>
   </aside>;
 }

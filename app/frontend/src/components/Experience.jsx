@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { experience } from "../data";
 import Section from "./Section";
 
@@ -19,7 +19,7 @@ export function ExperienceCard() {
 }
 
 export default function Experience() {
-  return <Section id="experience" title="Experiences" note="Work history" action={<Link className="section-action" to="/experience">View All <span>↗</span></Link>}>
+  return <Section id="experience" title="Experiences" note="Work history" action={<Link className="section-action" href="/experience">View All <span>↗</span></Link>}>
     <div className="experience-list"><ExperienceCard /></div>
   </Section>;
 }

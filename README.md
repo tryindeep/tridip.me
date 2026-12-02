@@ -1,6 +1,6 @@
 # Tridip Pramanick — Portfolio
 
-A personal portfolio built with React and Vite. Its layout takes inspiration from [shubhamz.dev](https://www.shubhamz.dev/), while the profile, project, experience, skills, research, and education content describe Tridip's own work.
+A personal portfolio built with Next.js and React. Its layout takes inspiration from [shubhamz.dev](https://www.shubhamz.dev/), while the profile, project, experience, skills, research, and education content describe Tridip's own work.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually `http://localhost:5173`.
+Open the local URL printed by Next.js, usually `http://localhost:3000`.
 
 ## Build
 

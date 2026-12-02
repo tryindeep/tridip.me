@@ -5,7 +5,7 @@ import {
   Mail, Moon, Monitor, Search, Sun, X,
 } from "lucide-react";
 import { createPortal } from "react-dom";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import { profile } from "../data";
 
 const commands = [
@@ -32,7 +32,7 @@ function isEditableTarget(target) {
 }
 
 export default function Header({ theme, themeMode, onSetThemeMode, onToggleTheme }) {
-  const routeTo = useNavigate();
+  const router = useRouter();
   const [time, setTime] = useState("");
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -97,10 +97,10 @@ export default function Header({ theme, themeMode, onSetThemeMode, onToggleTheme
       const target = document.querySelector(command.href);
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
       else {
-        routeTo(`/${command.href}`);
+        router.push(`/${command.href}`);
         window.setTimeout(() => document.querySelector(command.href)?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
       }
-    } else if (command.href.startsWith("/")) routeTo(command.href);
+    } else if (command.href.startsWith("/")) router.push(command.href);
     else window.open(command.href, "_blank", "noopener,noreferrer");
   };
 

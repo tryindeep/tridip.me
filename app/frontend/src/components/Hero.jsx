@@ -1,4 +1,5 @@
 import { ArrowUpRight, MapPin } from "lucide-react";
+import Image from "next/image";
 import { emailComposeUrl, profile } from "../data";
 
 const ExternalLink = ({ href, children, subtle = false }) => <a className={subtle ? "text-link" : "button-link"} href={href} target="_blank" rel="noreferrer">{children}<ArrowUpRight size={13} /></a>;
@@ -6,7 +7,7 @@ const ExternalLink = ({ href, children, subtle = false }) => <a className={subtl
 export default function Hero() {
   return <section className="hero" id="top">
     <div className="profile-row">
-      <img className="profile-photo" src="/images/profile.jpg" alt={profile.name} />
+      <Image className="profile-photo" src="/images/profile.jpg" alt={profile.name} width={84} height={84} priority sizes="(max-width: 560px) 68px, 84px" />
       <div><h1>{profile.name}</h1><div className="profile-location"><MapPin size={13} />{profile.location}</div></div>
     </div>
     <p className="hero-intro">I’m a Software Engineer who builds reliable, high-performance applications across frontend and backend systems.</p>
